@@ -1,0 +1,33 @@
+services:
+  icon-merge-terminal:
+    build: .
+    image: icon-merge-terminal:1.0.0
+    container_name: icon-merge-terminal
+    restart: unless-stopped
+    ports:
+      # 宿主机 8000 -> 容器 8000; 浏览器打开 http://127.0.0.1:8000/docs
+      - "8000:8000"
+    environment:
+      # 成包字节数硬上限 (终端机内存储有限的"设定容量")
+      MERGE_CAPACITY_BYTES: "65536"
+      # 容器内路径 (与下面挂载对应)
+      DATA_DIR: /data
+      SAMPLES_DIR: /app/samples
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      MAX_UPLOAD_BYTES: "33554432"
+    volumes:
+      # last-good 成功包持久化到宿主机 ./data, 容器重建/坏包退回都不丢
+      - ./data:/data
+      # 样例只读挂载, 便于用 scripts/make_samples.py 重新生成后立即演示
+      - ./samples:/app/samples:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3); raise SystemExit(0 if r.status==200 else 1)"
+      interval: 10s
+      timeout: 5s
+      start_period: 8s
+      retries: 5

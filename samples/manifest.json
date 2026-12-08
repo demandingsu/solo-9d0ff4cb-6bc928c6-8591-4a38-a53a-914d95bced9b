@@ -1,0 +1,108 @@
+{
+  "description": "展区图标合包服务随附样例; good 用于合包/查询/去重自测, corrupt 用于坏包退回演示",
+  "good": [
+    {
+      "file": "good/zone_alpha.bin",
+      "zone_id": "A",
+      "icons": [
+        {
+          "orig_no": 1,
+          "size": "16x16",
+          "encoding": "raw",
+          "note": "小屋"
+        },
+        {
+          "orig_no": 2,
+          "size": "12x12",
+          "encoding": "rle",
+          "note": "星形"
+        },
+        {
+          "orig_no": 3,
+          "size": "24x24",
+          "encoding": "raw",
+          "note": "齿轮(与 B/7 同像素)"
+        }
+      ]
+    },
+    {
+      "file": "good/zone_beta.bin",
+      "zone_id": "B",
+      "icons": [
+        {
+          "orig_no": 1,
+          "size": "16x16",
+          "encoding": "rle",
+          "note": "人像(与 A/1 同号不同图)"
+        },
+        {
+          "orig_no": 7,
+          "size": "24x24",
+          "encoding": "rle",
+          "note": "齿轮(与 A/3 同像素, 跨编码)"
+        },
+        {
+          "orig_no": 42,
+          "size": "32x16",
+          "encoding": "raw",
+          "note": "箭头"
+        }
+      ]
+    },
+    {
+      "file": "good/zone_gamma.bin",
+      "zone_id": "C",
+      "icons": [
+        {
+          "orig_no": 1,
+          "size": "16x16",
+          "encoding": "rle",
+          "note": "小屋(与 A/1 同像素, 跨编码)"
+        },
+        {
+          "orig_no": 99,
+          "size": "16x16",
+          "encoding": "rle",
+          "note": "旗帜"
+        }
+      ]
+    }
+  ],
+  "corrupt": [
+    {
+      "file": "corrupt/bad_magic.bin",
+      "expected_code": "bad_magic",
+      "mutation": "魔数改为 XXXX 并重算 CRC"
+    },
+    {
+      "file": "corrupt/bad_length.bin",
+      "expected_code": "bad_length",
+      "mutation": "total_length 改为实际+16 并重算 CRC"
+    },
+    {
+      "file": "corrupt/bad_truncated.bin",
+      "expected_code": "bad_length",
+      "mutation": "截断末尾 7 字节"
+    },
+    {
+      "file": "corrupt/bad_checksum.bin",
+      "expected_code": "bad_checksum",
+      "mutation": "翻转首个正文字节, 不更新 CRC"
+    },
+    {
+      "file": "corrupt/bad_reference.bin",
+      "expected_code": "bad_reference",
+      "mutation": "首图标 data_offset 改为 0xFFFFFFF0 并重算 CRC"
+    },
+    {
+      "file": "corrupt/bad_duplicate_orig.bin",
+      "expected_code": "duplicate_orig_no",
+      "mutation": "同一展区内两个图标 orig_no 均为 5"
+    },
+    {
+      "file": "corrupt/bad_rle.bin",
+      "expected_code": "bad_codec",
+      "mutation": "8x1 位图的 RLE 只声明 5 个像素"
+    }
+  ]
+}
